@@ -1,9 +1,9 @@
 # Source Confidence Report
 
-Generated: 2026-11-27T20:17:04+00:00
+Generated: 2026-12-01T00:19:56+00:00
 
-- Candidate changes: 12
+- Candidate changes: 0
 - Manual-review items: 0
-- High confidence (>= 0.90): 12
+- High confidence (>= 0.90): 0
 
 Only official domains listed in `metadata/source_registry.yaml` are accepted.
