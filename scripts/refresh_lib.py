@@ -42,6 +42,7 @@ ROOT = Path(__file__).resolve().parents[1]
 AUDIT_DIR = ROOT / "audit"
 RAW_DIR = AUDIT_DIR / "raw_sources"
 METADATA_DIR = ROOT / "metadata"
+REFUSED_STATUS_CODES = {401, 403, 429}
 
 CANDIDATE_FIELDS = [
     "index_name",
@@ -717,6 +718,20 @@ def read_csv(path: Path) -> list[dict[str, str]]:
         return list(csv.DictReader(handle))
 
 
+def _refused(exc: Exception) -> bool:
+    """True when the server refused the request (HTTP 401, 403 or 429)."""
+    response = getattr(exc, "response", None)
+    return (isinstance(exc, requests.HTTPError) and response is not None
+            and response.status_code in REFUSED_STATUS_CODES)
+
+
+def last_successful_fetch(fetch_state: dict) -> str | None:
+    """When the official source was last read successfully, from a fetch state."""
+    if fetch_state.get("last_successful_fetch_at"):
+        return fetch_state["last_successful_fetch_at"]
+    return fetch_state.get("fetched_at") if fetch_state.get("successful") else None
+
+
 def fetch_official_candidates(
     index: str,
     history_start: date | None = None,
@@ -742,6 +757,12 @@ def fetch_official_candidates(
     crawled: set[str] = set()
     fetch_errors: list[str] = []
     successful_fetches = 0
+    failed_fetches = 0
+    # Requests the source REFUSED (HTTP 401/403/429), as opposed to ones that
+    # broke. A refusal says nothing about the crawler or the archive's markup:
+    # on 2026-12-01 press.spglobal.com answered 403 to every request from the
+    # Actions runner, and the freshness report blamed the markup.
+    blocked_fetches = 0
     for source in sources:
         if history_start and source.get("discovery", False):
             historical, errors, fetch_count = discover_archive_history(
@@ -795,6 +816,9 @@ def fetch_official_candidates(
                 _ = raw
             except Exception as exc:
                 fetch_errors.append(f"{url}: {exc}")
+                failed_fetches += 1
+                if _refused(exc):
+                    blocked_fetches += 1
 
     rows: list[dict[str, str]] = []
     manual_rows: list[dict[str, str]] = []
@@ -839,9 +863,12 @@ def fetch_official_candidates(
         existing_manual + manual_rows,
         MANUAL_FIELDS,
     )
+    state_path = METADATA_DIR / f"{index}_fetch_state.json"
+    previous = json.loads(state_path.read_text(encoding="utf-8")) if state_path.exists() else {}
+    fetched_at = iso_now()
     state = {
         "index_name": prof["index_name"],
-        "fetched_at": iso_now(),
+        "fetched_at": fetched_at,
         "sources_attempted": len(sources),
         "candidate_urls": len(discovered),
         "discovery_sources": sum(1 for src in sources if src.get("discovery", False)),
@@ -850,14 +877,19 @@ def fetch_official_candidates(
         "manual_review_items": len(manual_rows),
         "errors": fetch_errors,
         "successful_fetches": successful_fetches,
+        "failed_fetches": failed_fetches,
+        "blocked_fetches": blocked_fetches,
         "successful": successful_fetches > 0,
+        # Carried across runs, so one refused run does not erase the record
+        # of when the source was last read.
+        "last_successful_fetch_at": (
+            fetched_at if successful_fetches > 0 else last_successful_fetch(previous)
+        ),
         "history_start": history_start.isoformat() if history_start else None,
         "history_end": (history_end or date.today()).isoformat() if history_start else None,
     }
     METADATA_DIR.mkdir(parents=True, exist_ok=True)
-    (METADATA_DIR / f"{index}_fetch_state.json").write_text(
-        json.dumps(state, indent=2) + "\n", encoding="utf-8"
-    )
+    state_path.write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
     return rows
 
 
@@ -1497,6 +1529,9 @@ QUIET_PERIOD_DAYS_DEFAULT = 120
 # The live check runs every weekday; Friday to Monday is 3 days, so 4 means a
 # run was genuinely missed.
 LIVE_CHECK_MAX_AGE_DAYS = 4
+# How long a refused or failed official-source fetch is tolerated, given a
+# passing live check: one missed weekday run plus a weekend.
+FETCH_GRACE_DAYS = 5
 
 
 def needs_live_attention(state: dict) -> bool:
@@ -1543,12 +1578,45 @@ def check_freshness(index: str) -> dict:
             f"latest membership change is {(date.today() - trusted).days} days "
             f"old ({latest_change}); within this index's normal cadence"
         )
+    live_state_path = METADATA_DIR / "live_check_state.json"
+    live = json.loads(live_state_path.read_text(encoding="utf-8")) if live_state_path.exists() else {}
+    live_status = live.get("status")
+    last_ok = last_successful_fetch(fetch_state)
     if not fetch_state.get("successful"):
-        warnings.append("no recent successful official-source fetch")
+        failed = int(fetch_state.get("failed_fetches", len(fetch_state.get("errors") or [])))
+        blocked = int(fetch_state.get("blocked_fetches", 0))
+        why = (
+            f"the official source refused every request this run "
+            f"(HTTP 401/403/429 on {blocked} of {failed})"
+            if failed and blocked == failed
+            else "every official-source request failed this run"
+        )
+        age = (
+            (datetime.now(timezone.utc) - datetime.fromisoformat(last_ok)).total_seconds() / 86400
+            if last_ok else None
+        )
+        # One refused run is not stale data: the live check below compares the
+        # YAML with the provider's current list, independently of the crawler.
+        # A refusal that outlasts the grace period still fails the run.
+        if age is not None and age <= FETCH_GRACE_DAYS and live_status == "pass":
+            notes.append(
+                f"{why}; last successful fetch {last_ok} ({age:.1f} days ago) is within "
+                f"the {FETCH_GRACE_DAYS}-day grace and the live constituent check passes"
+            )
+        elif last_ok:
+            warnings.append(
+                f"no successful official-source fetch since {last_ok} "
+                f"({age:.1f} days); {why}"
+            )
+        else:
+            warnings.append(f"no successful official-source fetch on record; {why}")
     # The defect that actually hides here is a blind crawler, and it does not
     # show up as an error: every fetch succeeds, the parse succeeds, and the
     # only candidates are the hardcoded seeds. Counting is what reveals it.
-    if fetch_state.get("discovery_sources", 0) and not fetch_state.get("crawled_urls", 0):
+    # Only meaningful when pages were actually read: a run whose every request
+    # was refused crawls nothing for a reason that has nothing to do with markup.
+    if (fetch_state.get("discovery_sources", 0) and not fetch_state.get("crawled_urls", 0)
+            and int(fetch_state.get("successful_fetches", 0)) > 0):
         warnings.append(
             "discovery found no URLs beyond the hardcoded seed_urls -- the "
             "crawler is probably not matching the archive's markup"
@@ -1559,9 +1627,6 @@ def check_freshness(index: str) -> dict:
     # exchange transfers are never announced at all. The live check compares
     # names against the provider's current list instead, so it is the one test
     # here that a blind crawler cannot pass. See scripts/live_check.py.
-    live_state_path = METADATA_DIR / "live_check_state.json"
-    live = json.loads(live_state_path.read_text(encoding="utf-8")) if live_state_path.exists() else {}
-    live_status = live.get("status")
     if not live:
         warnings.append("live constituent check has never run (scripts/check_live_constituents.py)")
     else:
@@ -1589,7 +1654,7 @@ def check_freshness(index: str) -> dict:
         ),
         "latest_change_date": latest_change or None,
         "latest_official_source_checked": fetch_state.get("fetched_at"),
-        "latest_successful_fetch": fetch_state.get("fetched_at") if fetch_state.get("successful") else None,
+        "latest_successful_fetch": last_ok,
         "latest_trusted_date": latest_change or None,
         "stale_after_date": quiet_after.isoformat() if quiet_after else None,
         "live_check_status": live_status,

@@ -13,7 +13,10 @@
     "https://press.spglobal.com/2026-05-27-FedEx-Freight-Holding-Company-Set-to-Join-S-P-500-EPAM-Systems-and-Dave-to-Join-S-P-SmallCap-600: 403 Client Error: Forbidden for url: https://press.spglobal.com/2026-05-27-FedEx-Freight-Holding-Company-Set-to-Join-S-P-500-EPAM-Systems-and-Dave-to-Join-S-P-SmallCap-600"
   ],
   "successful_fetches": 0,
+  "failed_fetches": 3,
+  "blocked_fetches": 3,
   "successful": false,
+  "last_successful_fetch_at": "2026-11-27T20:17:03+00:00",
   "history_start": null,
   "history_end": null
 }
