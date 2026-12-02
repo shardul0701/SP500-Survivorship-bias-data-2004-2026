@@ -1,7 +1,7 @@
 # Membership Validation Report
 
 - Index: S&P 500
-- Generated: 2026-12-01T16:59:50+00:00
+- Generated: 2026-12-02T09:23:54+00:00
 - YAML files: 23
 - Errors: 0
 - Warnings: 396
