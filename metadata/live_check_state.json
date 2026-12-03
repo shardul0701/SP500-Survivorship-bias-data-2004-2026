@@ -1,6 +1,6 @@
 {
   "index_name": "S&P 500",
-  "checked_at": "2026-12-03T14:07:23+00:00",
+  "checked_at": "2026-12-03T14:14:46+00:00",
   "status": "pass",
   "pit_count_today": 503,
   "official_source": "ssga_spy",
@@ -23,5 +23,5 @@
       ]
     }
   ],
-  "last_pass_at": "2026-12-03T14:07:23+00:00"
+  "last_pass_at": "2026-12-03T14:14:46+00:00"
 }
