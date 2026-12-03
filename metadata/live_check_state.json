@@ -1,7 +1,7 @@
 {
   "index_name": "S&P 500",
-  "checked_at": "2026-12-02T09:23:56+00:00",
-  "status": "pass",
+  "checked_at": "2026-12-03T13:49:15+00:00",
+  "status": "mismatch",
   "pit_count_today": 503,
   "official_source": "ssga_spy",
   "sources": [
@@ -10,16 +10,18 @@
       "url": "https://www.ssga.com/us/en/intermediary/library-content/products/fund-data/etfs/us/holdings-daily-us-en-spy.xlsx",
       "role": "official",
       "reachable": true,
-      "as_of": "2026-11-30",
-      "count": 503,
+      "as_of": "2026-12-02",
+      "count": 502,
       "error": null,
       "missing_from_pit": [],
-      "extra_in_pit": [],
+      "extra_in_pit": [
+        "TECH"
+      ],
       "window": [
-        "2026-11-27",
-        "2026-11-30",
         "2026-12-01",
-        "2026-12-02"
+        "2026-12-02",
+        "2026-12-03",
+        "2026-12-04"
       ]
     }
   ],
