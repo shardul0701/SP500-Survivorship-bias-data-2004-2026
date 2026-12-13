@@ -77,6 +77,14 @@ python scripts/fetch_official_sp500_announcements.py --history-start 2018-11-01
 python scripts/reconcile_official_sp500_history.py --start-year 2019 --end-year 2026
 ```
 
+**Two official channels.** `press.spglobal.com` refuses GitHub-hosted runners (HTTP 403,
+Cloudflare, since December 2026), so the registry also reads S&P DJI's own releases from its
+PR Newswire channel (`prnewswire.com/news/s%26p-dow-jones-indices/`), which serves them. A
+newswire release counts only if it states `SOURCE S&P Dow Jones Indices`; anything else goes
+to manual review. If every official channel refuses but the live check passes, freshness
+stays `high` with `verification: live_check_only` (changes are then caught when they take
+effect, not when announced); any other failure still fails the run.
+
 See `MERGE_OR_REFRESH_SPEC.md` for source registration, validation, correction mode, ticker
 renames, the live check, alerts, year-file housekeeping, and the pull-request workflow.
 

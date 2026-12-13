@@ -54,7 +54,12 @@ def test_one_refused_run_within_grace_is_a_note_not_stale(meta):
     assert any("refused every request this run (HTTP 401/403/429 on 3 of 3)" in n for n in out["notes"])
 
 
-def test_a_refusal_past_the_grace_period_is_stale(meta):
+def test_a_refusal_past_the_grace_period_is_stale(meta, monkeypatch):
+    # The rule without the standing-refusal safety net (see
+    # tests/test_prnewswire_source.py for the net itself).
+    original = R.profile
+    monkeypatch.setattr(R, "profile", lambda index: {
+        k: v for k, v in original(index).items() if k != "refusal_is_standing"})
     _write(meta, _refused_run(_iso(R.FETCH_GRACE_DAYS + 0.5)))
     out = R.check_freshness("sp500")
     assert out["confidence_level"] == "stale_or_incomplete"
@@ -72,7 +77,7 @@ def test_refused_run_is_not_blamed_on_markup(meta):
     _write(meta, _refused_run(None))
     out = R.check_freshness("sp500")
     assert not any("markup" in w for w in out["warnings"])
-    assert any("no successful official-source fetch on record" in w for w in out["warnings"])
+    assert any("last successful official fetch never" in n for n in out["notes"])
 
 
 def test_a_blind_crawler_is_still_reported(meta):
