@@ -92,7 +92,23 @@ INDEX_PROFILES = {
             "spglobal.com",
             "www.spglobal.com",
             "press.spglobal.com",
+            # S&P DJI's own releases, distributed on its PR Newswire channel.
+            # press.spglobal.com refuses GitHub-hosted runners (Cloudflare,
+            # since 2026-12); PR Newswire serves them (checked 2026-12-13).
+            "www.prnewswire.com",
+            "prnewswire.com",
         },
+        # A newswire carries anyone's releases, including a company announcing
+        # its own inclusion. A release from these hosts counts as official only
+        # when it states S&P DJI as the issuer; otherwise it goes to manual review.
+        "issuer_required": {
+            "www.prnewswire.com": "SOURCE S&P Dow Jones Indices",
+            "prnewswire.com": "SOURCE S&P Dow Jones Indices",
+        },
+        # When every official request is refused but the live check confirms the
+        # YAML against SPY's holdings, report "live_check_only" instead of
+        # failing (same rule as the nq100 repo). Other failures still fail.
+        "refusal_is_standing": True,
     },
 }
 
@@ -388,6 +404,18 @@ def parse_date_value(value: str, default_year: int | None = None) -> str:
     return parsed.date().isoformat()
 
 
+def _announcement_day_et(value: str) -> str:
+    """A timestamp WITH a timezone is the release instant: report its New York
+    date, since S&P DJI dates its releases in ET. PR Newswire stamps a 19:15 ET
+    release as the next day at +01:00. A bare date is taken as written."""
+    parsed = date_parser.parse(value)
+    if parsed.tzinfo is None:
+        return parse_date_value(value)
+    from zoneinfo import ZoneInfo
+
+    return parsed.astimezone(ZoneInfo("America/New_York")).date().isoformat()
+
+
 def announcement_date_from_html(html: bytes, text: str) -> str:
     soup = BeautifulSoup(html, "html.parser")
     for attrs in (
@@ -398,7 +426,7 @@ def announcement_date_from_html(html: bytes, text: str) -> str:
         tag = soup.find("meta", attrs=attrs)
         if tag and tag.get("content"):
             try:
-                return parse_date_value(tag["content"])
+                return _announcement_day_et(tag["content"])
             except Exception:
                 pass
     dateline = re.search(
@@ -684,6 +712,22 @@ def parse_announcement(
             )
         ]
     text = " ".join(text.split())
+    marker = (prof.get("issuer_required") or {}).get(urlparse(source_url).hostname or "")
+    if marker and marker not in text:
+        return [
+            ParsedChange(
+                index_name=prof["index_name"],
+                announcement_date="",
+                effective_date="",
+                added_tickers=[],
+                removed_tickers=[],
+                source_url=source_url,
+                source_title=title,
+                confidence_score=0.0,
+                parser_notes=f"newswire release does not state the official issuer ({marker!r})",
+                manual_review_required=True,
+            )
+        ]
     aliases = load_ticker_mapping()
     if index == "nq100":
         return parse_nq100(html, text, source_url, title, aliases)
@@ -764,6 +808,8 @@ def fetch_official_candidates(
     # Actions runner, and the freshness report blamed the markup.
     blocked_fetches = 0
     for source in sources:
+        if history_start and not source.get("archive_history", True):
+            continue  # a listing page without a dated archive; live discovery only
         if history_start and source.get("discovery", False):
             historical, errors, fetch_count = discover_archive_history(
                 session,
@@ -1582,6 +1628,7 @@ def check_freshness(index: str) -> dict:
     live = json.loads(live_state_path.read_text(encoding="utf-8")) if live_state_path.exists() else {}
     live_status = live.get("status")
     last_ok = last_successful_fetch(fetch_state)
+    verification = "official_and_live_check"
     if not fetch_state.get("successful"):
         failed = int(fetch_state.get("failed_fetches", len(fetch_state.get("errors") or [])))
         blocked = int(fetch_state.get("blocked_fetches", 0))
@@ -1598,7 +1645,16 @@ def check_freshness(index: str) -> dict:
         # One refused run is not stale data: the live check below compares the
         # YAML with the provider's current list, independently of the crawler.
         # A refusal that outlasts the grace period still fails the run.
-        if age is not None and age <= FETCH_GRACE_DAYS and live_status == "pass":
+        refused_only = bool(failed) and blocked == failed
+        if refused_only and prof.get("refusal_is_standing") and live_status == "pass":
+            verification = "live_check_only"
+            notes.append(
+                f"{why}; every official channel refused automated access. Membership is "
+                f"verified by the live constituent check only (last successful official "
+                f"fetch {last_ok or 'never'}), so a change is caught when it takes "
+                f"effect, not when it is announced"
+            )
+        elif age is not None and age <= FETCH_GRACE_DAYS and live_status == "pass":
             notes.append(
                 f"{why}; last successful fetch {last_ok} ({age:.1f} days ago) is within "
                 f"the {FETCH_GRACE_DAYS}-day grace and the live constituent check passes"
@@ -1661,6 +1717,9 @@ def check_freshness(index: str) -> dict:
         "latest_live_check": live.get("checked_at"),
         "latest_live_check_pass": live.get("last_pass_at"),
         "confidence_level": "high" if not warnings else "stale_or_incomplete",
+        # How "high" was reached: with the official announcements, or with the
+        # live check alone because every official channel refused us.
+        "verification": verification,
         "warnings": warnings,
         "notes": notes,
     }

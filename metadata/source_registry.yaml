@@ -18,6 +18,22 @@ sources:
       - https://press.spglobal.com/2026-05-27-FedEx-Freight-Holding-Company-Set-to-Join-S-P-500-EPAM-Systems-and-Dave-to-Join-S-P-SmallCap-600
 
   - index_name: S&P 500
+    source_name: S&P Dow Jones Indices releases on PR Newswire
+    source_url: https://www.prnewswire.com/news/s%26p-dow-jones-indices/
+    source_type: html
+    parser_name: spglobal_press_archive
+    official_source: true
+    enabled: true
+    discovery: true
+    archive_history: false
+    notes: >-
+      The same official S&P DJI releases, on S&P DJI's PR Newswire channel.
+      Added 2026-12-13 because press.spglobal.com refuses GitHub-hosted runners
+      while PR Newswire serves them (robots.txt allows /news/ and /news-releases/).
+      Each release must carry "SOURCE S&P Dow Jones Indices" (issuer_required in
+      refresh_lib); the listing has no dated archive, so history mode skips it.
+
+  - index_name: S&P 500
     source_name: S&P Dow Jones Index News and Announcements
     source_url: https://www.spglobal.com/spdji/en/index-news-and-announcements/
     source_type: html
