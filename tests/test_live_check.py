@@ -423,3 +423,53 @@ def test_unexplained_extra_tickers_on_the_same_day_still_contradict(tmp_path, mo
     )
     assert action["status"] == "manual_review"
     assert action["reason"] == "contradicts existing same-day change"
+
+
+# --------------------------------------------------------------------------- #
+# Honest identity (2026-12-13): SSGA serves SPY's holdings to the honest
+# PITMembershipRefresh User-Agent, so the check no longer poses as a browser.
+# --------------------------------------------------------------------------- #
+class _HonestResp:
+    def __init__(self, status):
+        self.status_code = status
+
+
+def test_spy_holdings_are_fetched_with_the_honest_user_agent(monkeypatch):
+    seen = {}
+
+    def fake_request(method, url, headers, timeout, **kw):
+        seen.update(headers, url=url)
+        return _HonestResp(403)
+
+    monkeypatch.setattr(L.requests, "request", fake_request)
+    L.request_with_retry("GET", "https://www.ssga.com/x.xlsx")
+    assert seen["User-Agent"] == L.HONEST_UA and "Mozilla" not in seen["User-Agent"]
+    assert not hasattr(L, "BROWSER_UA")
+
+
+def test_live_check_retries_transient_errors_but_not_a_refusal(monkeypatch):
+    import requests as _rq
+
+    monkeypatch.setattr(L, "RETRY_DELAYS_SECONDS", (0, 0))
+    calls = iter([_rq.ConnectionError("reset"), _HonestResp(503), _HonestResp(200)])
+
+    def flaky(method, url, headers, timeout, **kw):
+        item = next(calls)
+        if isinstance(item, Exception):
+            raise item
+        return item
+
+    monkeypatch.setattr(L.requests, "request", flaky)
+    assert L.request_with_retry("GET", "u").status_code == 200
+    n = {"calls": 0}
+
+    def refuse(method, url, headers, timeout, **kw):
+        n["calls"] += 1
+        return _HonestResp(403)
+
+    monkeypatch.setattr(L.requests, "request", refuse)
+    assert L.request_with_retry("GET", "u").status_code == 403 and n["calls"] == 1
+
+
+def test_sp500_still_gates_on_spy_holdings():
+    assert L.PROFILES["sp500"]["official"] == "ssga_spy"
