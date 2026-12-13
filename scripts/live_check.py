@@ -49,8 +49,12 @@ PROFILES = {
         "filename": "n100-ticker-changes-{year}.yaml",
         "min_members": 95,
         "max_members": 110,
-        "official": "nasdaq_api",
-        "advisory": ["upstream_n100tickers"],
+        # Nasdaq's index site (Global Index Watch): the index team's own member
+        # list. Replaced api.nasdaq.com on 2026-12-13, which answers only a
+        # client posing as a browser (it times out for an honest one, also from
+        # GitHub runners). QQQ's holdings are the independent cross-check.
+        "official": "nasdaq_index",
+        "advisory": ["invesco_qqq", "upstream_n100tickers"],
     },
     "sp500": {
         "index_name": "S&P 500",
@@ -63,10 +67,29 @@ PROFILES = {
     },
 }
 
-BROWSER_UA = (
-    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-    "(KHTML, like Gecko) Chrome/128.0 Safari/537.36"
-)
+# Every source is fetched with an honest identity; none of them needs a browser
+# disguise (checked 2026-12-13 from a laptop and from a GitHub-hosted runner).
+HONEST_UA = "PITMembershipRefresh/1.0 (live constituent check; https://github.com/shardul0701)"
+# A transient failure (timeout, reset, 5xx) is retried; a refusal (401/403/429)
+# is not, so a block is reported instead of hammered.
+RETRY_DELAYS_SECONDS = (10, 30)
+
+
+def request_with_retry(method: str, url: str, timeout: int = 45, **kwargs):
+    import time
+
+    headers = {"User-Agent": HONEST_UA, **kwargs.pop("headers", {})}
+    for delay in (*RETRY_DELAYS_SECONDS, None):
+        try:
+            resp = requests.request(method, url, headers=headers, timeout=timeout, **kwargs)
+            if resp.status_code < 500 or delay is None:
+                return resp
+        except (requests.ConnectionError, requests.Timeout):
+            if delay is None:
+                raise
+        time.sleep(delay)
+    raise AssertionError("unreachable")
+
 TICKER_SHAPE = re.compile(r"^[A-Z][A-Z0-9.\-/ ]{0,11}$")
 
 
@@ -169,25 +192,58 @@ def persistent_diff(
 # --------------------------------------------------------------------------- #
 # Live sources
 # --------------------------------------------------------------------------- #
-def fetch_nasdaq_api() -> tuple[set[str], date, str]:
-    url = "https://api.nasdaq.com/api/quote/list-type/nasdaq100"
-    resp = requests.get(
-        url,
-        headers={
-            "User-Agent": BROWSER_UA,
-            "Accept": "application/json, text/plain, */*",
-            "Origin": "https://www.nasdaq.com",
-            "Referer": "https://www.nasdaq.com/",
-        },
-        timeout=30,
-    )
+NASDAQ_INDEX_URL = "https://indexes.nasdaqomx.com/Index/WeightingData"
+NASDAQ_LOOKBACK_DAYS = 7
+
+
+def nasdaq_index_members(rows: list) -> set[str]:
+    return {str(r["Symbol"]).strip().upper() for r in rows if r.get("Symbol")}
+
+
+def fetch_nasdaq_index(today: date | None = None) -> tuple[set[str], date, str]:
+    """The Nasdaq-100 as Nasdaq's index team publishes it, for the latest trade
+    date that has data. The endpoint answers per trade date and returns an empty
+    list for weekends, holidays and a session whose close hasn't happened yet,
+    so walk back to the newest non-empty day."""
+    day = today or date.today()
+    for _ in range(NASDAQ_LOOKBACK_DAYS + 1):
+        resp = request_with_retry(
+            "POST", NASDAQ_INDEX_URL,
+            data={"id": "NDX", "tradeDate": f"{day.isoformat()}T00:00:00.000", "timeOfDay": "EOD"},
+        )
+        resp.raise_for_status()
+        members = nasdaq_index_members((resp.json() or {}).get("aaData") or [])
+        if members:
+            return members, day, f"{NASDAQ_INDEX_URL} (NDX, EOD {day})"
+        day -= timedelta(days=1)
+    raise ValueError(f"no Nasdaq-100 weighting data in the last {NASDAQ_LOOKBACK_DAYS} days")
+
+
+INVESCO_QQQ_URL = (
+    "https://dng-api.invesco.com/cache/v1/accounts/en_US/shareclasses/QQQ/holdings/fund"
+    "?idType=ticker&productType=ETF"
+)
+
+
+def invesco_equity_tickers(payload: dict) -> set[str]:
+    """Stocks and ADRs only: the file also carries the index future, currencies,
+    collateral and synthetic cash."""
+    out = set()
+    for h in payload.get("holdings") or []:
+        kind = str(h.get("securityTypeName") or "")
+        if h.get("ticker") and (kind == "Common Stock" or kind.startswith("American Depository Receipt")):
+            out.add(str(h["ticker"]).strip().upper())
+    return out
+
+
+def fetch_invesco_qqq() -> tuple[set[str], date, str]:
+    """QQQ's daily holdings: the Nasdaq-100 as the largest tracker holds it."""
+    resp = request_with_retry("GET", INVESCO_QQQ_URL)
     resp.raise_for_status()
-    payload = (resp.json() or {}).get("data") or {}
-    rows = ((payload.get("data") or {}).get("rows")) or []
-    tickers = {str(r["symbol"]).strip().upper() for r in rows if r.get("symbol")}
-    stamp = payload.get("date") or (payload.get("data") or {}).get("asOf")
-    as_of = datetime.strptime(stamp.strip(), "%b %d, %Y").date() if stamp else date.today()
-    return tickers, as_of, url
+    payload = json.loads(resp.text)
+    stamp = payload.get("effectiveBusinessDate") or payload.get("effectiveDate")
+    as_of = date.fromisoformat(str(stamp)[:10]) if stamp else date.today()
+    return invesco_equity_tickers(payload), as_of, INVESCO_QQQ_URL
 
 
 def fetch_upstream_n100tickers() -> tuple[set[str], date, str]:
@@ -212,7 +268,7 @@ def fetch_ssga_spy() -> tuple[set[str], date, str]:
         "https://www.ssga.com/us/en/intermediary/library-content/products/"
         "fund-data/etfs/us/holdings-daily-us-en-spy.xlsx"
     )
-    resp = requests.get(url, headers={"User-Agent": BROWSER_UA}, timeout=60)
+    resp = request_with_retry("GET", url, timeout=60)
     resp.raise_for_status()
     sheet = load_workbook(io.BytesIO(resp.content), read_only=True, data_only=True).active
     rows = [list(r) for r in sheet.iter_rows(values_only=True)]
@@ -243,7 +299,8 @@ def fetch_ssga_spy() -> tuple[set[str], date, str]:
 
 
 SOURCES = {
-    "nasdaq_api": fetch_nasdaq_api,
+    "nasdaq_index": fetch_nasdaq_index,
+    "invesco_qqq": fetch_invesco_qqq,
     "upstream_n100tickers": fetch_upstream_n100tickers,
     "ssga_spy": fetch_ssga_spy,
 }
