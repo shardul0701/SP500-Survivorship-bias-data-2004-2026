@@ -1,11 +1,11 @@
 {
   "index_name": "S&P 500",
-  "fetched_at": "2026-12-16T20:25:01+00:00",
+  "fetched_at": "2026-12-17T17:19:46+00:00",
   "sources_attempted": 2,
-  "candidate_urls": 6,
+  "candidate_urls": 5,
   "discovery_sources": 2,
-  "crawled_urls": 6,
-  "parsed_candidates": 7,
+  "crawled_urls": 5,
+  "parsed_candidates": 6,
   "manual_review_items": 0,
   "errors": [
     "https://press.spglobal.com/index.php?s=2429&l=100: 403 Client Error: Forbidden for url: https://press.spglobal.com/index.php?s=2429&l=100",
@@ -16,7 +16,7 @@
   "failed_fetches": 3,
   "blocked_fetches": 3,
   "successful": true,
-  "last_successful_fetch_at": "2026-12-16T20:25:01+00:00",
+  "last_successful_fetch_at": "2026-12-17T17:19:46+00:00",
   "history_start": null,
   "history_end": null
 }
