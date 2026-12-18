@@ -1,6 +1,6 @@
 {
   "index_name": "S&P 500",
-  "fetched_at": "2026-12-17T17:19:46+00:00",
+  "fetched_at": "2026-12-18T16:54:43+00:00",
   "sources_attempted": 2,
   "candidate_urls": 5,
   "discovery_sources": 2,
@@ -16,7 +16,7 @@
   "failed_fetches": 3,
   "blocked_fetches": 3,
   "successful": true,
-  "last_successful_fetch_at": "2026-12-17T17:19:46+00:00",
+  "last_successful_fetch_at": "2026-12-18T16:54:43+00:00",
   "history_start": null,
   "history_end": null
 }
