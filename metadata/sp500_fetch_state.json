@@ -1,23 +1,22 @@
 {
   "index_name": "S&P 500",
-  "fetched_at": "2026-12-23T18:11:49+00:00",
+  "fetched_at": "2026-12-24T17:55:12+00:00",
   "sources_attempted": 2,
-  "candidate_urls": 0,
+  "candidate_urls": 5,
   "discovery_sources": 2,
-  "crawled_urls": 0,
-  "parsed_candidates": 0,
+  "crawled_urls": 5,
+  "parsed_candidates": 6,
   "manual_review_items": 0,
   "errors": [
     "https://press.spglobal.com/index.php?s=2429&l=100: 403 Client Error: Forbidden for url: https://press.spglobal.com/index.php?s=2429&l=100",
     "https://press.spglobal.com/2026-06-05-Marvell-Technology-and-Flex-Set-to-Join-S-P-500-Others-to-Join-S-P-MidCap-400-and-S-P-SmallCap-600: 403 Client Error: Forbidden for url: https://press.spglobal.com/2026-06-05-Marvell-Technology-and-Flex-Set-to-Join-S-P-500-Others-to-Join-S-P-MidCap-400-and-S-P-SmallCap-600",
-    "https://press.spglobal.com/2026-05-27-FedEx-Freight-Holding-Company-Set-to-Join-S-P-500-EPAM-Systems-and-Dave-to-Join-S-P-SmallCap-600: 403 Client Error: Forbidden for url: https://press.spglobal.com/2026-05-27-FedEx-Freight-Holding-Company-Set-to-Join-S-P-500-EPAM-Systems-and-Dave-to-Join-S-P-SmallCap-600",
-    "https://www.prnewswire.com/news/s%26p-dow-jones-indices/: 403 Client Error: Forbidden for url: https://www.prnewswire.com/news/s%26p-dow-jones-indices/"
+    "https://press.spglobal.com/2026-05-27-FedEx-Freight-Holding-Company-Set-to-Join-S-P-500-EPAM-Systems-and-Dave-to-Join-S-P-SmallCap-600: 403 Client Error: Forbidden for url: https://press.spglobal.com/2026-05-27-FedEx-Freight-Holding-Company-Set-to-Join-S-P-500-EPAM-Systems-and-Dave-to-Join-S-P-SmallCap-600"
   ],
-  "successful_fetches": 0,
-  "failed_fetches": 4,
-  "blocked_fetches": 4,
-  "successful": false,
-  "last_successful_fetch_at": "2026-12-22T18:14:40+00:00",
+  "successful_fetches": 1,
+  "failed_fetches": 3,
+  "blocked_fetches": 3,
+  "successful": true,
+  "last_successful_fetch_at": "2026-12-24T17:55:12+00:00",
   "history_start": null,
   "history_end": null
 }
