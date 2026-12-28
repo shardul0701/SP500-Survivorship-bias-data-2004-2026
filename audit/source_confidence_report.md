@@ -1,6 +1,6 @@
 # Source Confidence Report
 
-Generated: 2026-12-25T17:55:37+00:00
+Generated: 2026-12-28T21:40:52+00:00
 
 - Candidate changes: 6
 - Manual-review items: 0
