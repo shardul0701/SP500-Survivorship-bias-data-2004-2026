@@ -532,6 +532,7 @@ changes:
       - 'CARR'
       - 'OTIS'
       - 'RTX'
+    evidence_note: 'Ticker change: United Technologies (now Raytheon Technologies) changed its symbol from UTX to RTX effective 2020-04-03. A corporate action took effect the same day, so the price does not continue one-for-one. Found in the 2026-12-29 rename audit by security-identifier continuity; same security and index seat, and S&P publishes no press release for a ticker change.'
 
   '2020-04-06':
     difference:
@@ -540,6 +541,7 @@ changes:
       - 'RTN'
     union:
       - 'HWM'
+    evidence_note: 'Ticker change: Arconic Inc. (now Howmet Aerospace) changed its symbol from ARNC to HWM. HWM began trading on 2020-04-01, three sessions before this entry''s date. Found in the 2026-12-29 rename audit by security-identifier continuity; same security and index seat, and S&P publishes no press release for a ticker change.'
 
   '2020-05-12':
     difference:
@@ -578,6 +580,7 @@ changes:
       - 'CTL'
     union:
       - 'LUMN'
+    evidence_note: 'Ticker change: CenturyLink (now Lumen Technologies) changed its symbol from CTL to LUMN effective 2020-09-18. Found in the 2026-12-29 rename audit by security-identifier continuity; same security and index seat, and S&P publishes no press release for a ticker change.'
 
   '2020-09-21':
     difference:

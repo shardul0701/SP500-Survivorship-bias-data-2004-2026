@@ -568,6 +568,7 @@ changes:
     union:
       - 'CTVA'
       - 'DD'
+    evidence_note: 'Ticker change: DowDuPont Inc. (now DuPont de Nemours) changed its symbol from DWDP to DD effective 2019-06-03. A corporate action took effect the same day, so the price does not continue one-for-one. Found in the 2026-12-29 rename audit by security-identifier continuity; same security and index seat, and S&P publishes no press release for a ticker change.'
 
   '2019-06-07':
     difference:
@@ -596,6 +597,7 @@ changes:
       - 'TMK'
     union:
       - 'GL'
+    evidence_note: 'Ticker change: Torchmark Corporation (now Globe Life Inc.) changed its symbol from TMK to GL. GL began trading on 2019-08-09, one session after this entry''s date. Found in the 2026-12-29 rename audit by security-identifier continuity; same security and index seat, and S&P publishes no press release for a ticker change.'
 
   '2019-08-09':
     difference:
@@ -636,6 +638,7 @@ changes:
       - 'BHGE'
     union:
       - 'BKR'
+    evidence_note: 'Ticker change: Baker Hughes, a GE company (now Baker Hughes Company) changed its symbol from BHGE to BKR effective 2019-10-18. Found in the 2026-12-29 rename audit by security-identifier continuity; same security and index seat, and S&P publishes no press release for a ticker change.'
 
   '2019-11-05':
     difference:
@@ -644,6 +647,7 @@ changes:
     union:
       - 'NLOK'
       - 'PEAK'
+    evidence_note: 'Ticker change: HCP, Inc. (now Healthpeak Properties) changed its symbol from HCP to PEAK effective 2019-11-05. Ticker change: Symantec Corporation (now NortonLifeLock) changed its symbol from SYMC to NLOK effective 2019-11-05. Found in the 2026-12-29 rename audit by security-identifier continuity; same security and index seat, and S&P publishes no press release for a ticker change.'
 
   '2019-11-21':
     difference:
@@ -658,6 +662,7 @@ changes:
     union:
       - 'VIAC'
       - 'WRB'
+    evidence_note: 'Ticker change: CBS Corporation (now ViacomCBS) changed its symbol from CBS to VIAC effective 2019-12-05. Found in the 2026-12-29 rename audit by security-identifier continuity; same security and index seat, and S&P publishes no press release for a ticker change.'
 
   '2019-12-09':
     difference:
@@ -666,12 +671,14 @@ changes:
     union:
       - 'ODFL'
       - 'TFC'
+    evidence_note: 'Ticker change: BB&T Corporation (now Truist Financial) changed its symbol from BBT to TFC effective 2019-12-09. Found in the 2026-12-29 rename audit by security-identifier continuity; same security and index seat, and S&P publishes no press release for a ticker change.'
 
   '2019-12-10':
     difference:
       - 'JEC'
     union:
       - 'J'
+    evidence_note: 'Ticker change: Jacobs Engineering Group changed its symbol from JEC to J effective 2019-12-10. Found in the 2026-12-29 rename audit by security-identifier continuity; same security and index seat, and S&P publishes no press release for a ticker change.'
 
   '2019-12-23':
     difference:

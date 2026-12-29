@@ -138,6 +138,24 @@ changes:
 Original data from [fja05680/sp500](https://github.com/fja05680/sp500) (MIT License).
 See `licenses/fja05680_sp500_LICENSE` and `source_notes.json` for details.
 
+## License
+
+MIT, see [`LICENSE`](LICENSE). It covers this repository's own work: the YAML
+history, the 2019+ reconciliation against official S&P announcements, the
+metadata, scripts and tests. The base data keeps its own MIT notice in
+`licenses/fja05680_sp500_LICENSE`, which must travel with any copy.
+
+## Ticker renames
+
+A rename is recorded as a same-day change that drops the old ticker and adds
+the new one, with an `evidence_note` that reads `... from OLD to NEW ...`.
+Readers that follow a security across renames (for example SignalDeck's
+`refresh_sp500_membership.py`) look for that phrase, so every rename must
+carry it. Without it, a rename reads as one company leaving the index and
+another joining. Before 2019 the base data already lists each company under
+its later ticker for its whole history, so those years have no rename
+entries.
+
 ## Directory structure
 
 ```

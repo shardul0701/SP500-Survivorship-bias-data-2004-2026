@@ -604,6 +604,7 @@ changes:
       - 'LB'
     union:
       - 'BBWI'
+    evidence_note: 'Ticker change: L Brands (now Bath & Body Works) changed its symbol from LB to BBWI effective 2021-08-03. A corporate action took effect the same day, so the price does not continue one-for-one. Found in the 2026-12-29 rename audit by security-identifier continuity; same security and index seat, and S&P publishes no press release for a ticker change.'
 
   '2021-08-30':
     difference:
@@ -634,6 +635,7 @@ changes:
       - 'COG'
     union:
       - 'CTRA'
+    evidence_note: 'Ticker change: Cabot Oil & Gas (now Coterra Energy) changed its symbol from COG to CTRA effective 2021-10-04. Found in the 2026-12-29 rename audit by security-identifier continuity; same security and index seat, and S&P publishes no press release for a ticker change.'
 
   '2021-12-14':
     difference:

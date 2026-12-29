@@ -512,12 +512,14 @@ changes:
       - 'CDAY'
     union:
       - 'DAY'
+    evidence_note: 'Ticker change: Ceridian HCM (now Dayforce) changed its symbol from CDAY to DAY effective 2024-02-01. Found in the 2026-12-29 rename audit by security-identifier continuity; same security and index seat, and S&P publishes no press release for a ticker change.'
 
   '2024-03-04':
     difference:
       - 'PEAK'
     union:
       - 'DOC'
+    evidence_note: 'Ticker change: Healthpeak Properties changed its symbol from PEAK to DOC effective 2024-03-04. Found in the 2026-12-29 rename audit by security-identifier continuity; same security and index seat, and S&P publishes no press release for a ticker change.'
 
   '2024-03-18':
     difference:
@@ -536,6 +538,7 @@ changes:
       - 'FLT'
     union:
       - 'CPAY'
+    evidence_note: 'Ticker change: FleetCor Technologies (now Corpay) changed its symbol from FLT to CPAY effective 2024-03-25. Found in the 2026-12-29 rename audit by security-identifier continuity; same security and index seat, and S&P publishes no press release for a ticker change.'
 
   '2024-04-01':
     union:

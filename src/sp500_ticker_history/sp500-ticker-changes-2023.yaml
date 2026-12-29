@@ -554,12 +554,14 @@ changes:
       - 'PKI'
     union:
       - 'RVTY'
+    evidence_note: 'Ticker change: PerkinElmer (now Revvity) changed its symbol from PKI to RVTY effective 2023-05-16. Found in the 2026-12-29 rename audit by security-identifier continuity; same security and index seat, and S&P publishes no press release for a ticker change.'
 
   '2023-06-07':
     difference:
       - 'FISV'
     union:
       - 'FI'
+    evidence_note: 'Ticker change: Fiserv changed its symbol from FISV to FI effective 2023-06-07. Found in the 2026-12-29 rename audit by security-identifier continuity; same security and index seat, and S&P publishes no press release for a ticker change.'
 
   '2023-06-19':
     difference:
@@ -575,6 +577,7 @@ changes:
       - 'RE'
     union:
       - 'EG'
+    evidence_note: 'Ticker change: Everest Re Group (now Everest Group) changed its symbol from RE to EG effective 2023-07-10. Found in the 2026-12-29 rename audit by security-identifier continuity; same security and index seat, and S&P publishes no press release for a ticker change.'
 
   '2023-08-25':
     difference:
@@ -591,6 +594,7 @@ changes:
       - 'ABC'
     union:
       - 'COR'
+    evidence_note: 'Ticker change: AmerisourceBergen (now Cencora) changed its symbol from ABC to COR effective 2023-08-30. Found in the 2026-12-29 rename audit by security-identifier continuity; same security and index seat, and S&P publishes no press release for a ticker change.'
 
   '2023-09-18':
     difference:
