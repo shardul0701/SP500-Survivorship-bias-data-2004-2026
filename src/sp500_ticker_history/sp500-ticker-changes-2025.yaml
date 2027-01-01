@@ -629,6 +629,7 @@ changes:
       - 'FI'
     union:
       - 'FISV'
+    evidence_note: 'Ticker change: Fiserv changed its symbol from FI to FISV effective 2025-11-11. Found in the 2026-12-29 rename audit by security-identifier continuity; same security and index seat, and S&P publishes no press release for a ticker change.'
 
   '2025-11-28':
     difference:

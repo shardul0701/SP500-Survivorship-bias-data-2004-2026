@@ -514,6 +514,7 @@ changes:
       - 'WLTW'
     union:
       - 'WTW'
+    evidence_note: 'Ticker change: Willis Towers Watson changed its symbol from WLTW to WTW effective 2022-01-10. Found in the 2026-12-29 rename audit by security-identifier continuity; same security and index seat, and S&P publishes no press release for a ticker change.'
 
   '2022-02-02':
     union:
@@ -544,6 +545,7 @@ changes:
       - 'VIAC'
     union:
       - 'PARA'
+    evidence_note: 'Ticker change: ViacomCBS (now Paramount Global) changed its symbol from VIAC to PARA effective 2022-02-17. Found in the 2026-12-29 rename audit by security-identifier continuity; same security and index seat, and S&P publishes no press release for a ticker change.'
 
   '2022-03-02':
     difference:
@@ -577,6 +579,7 @@ changes:
       - 'BLL'
     union:
       - 'BALL'
+    evidence_note: 'Ticker change: Ball Corporation changed its symbol from BLL to BALL effective 2022-05-10. Found in the 2026-12-29 rename audit by security-identifier continuity; same security and index seat, and S&P publishes no press release for a ticker change.'
 
   '2022-06-08':
     difference:
@@ -593,6 +596,7 @@ changes:
       - 'FB'
     union:
       - 'META'
+    evidence_note: 'Ticker change: Meta Platforms changed its symbol from FB to META effective 2022-06-09. Found in the 2026-12-29 rename audit by security-identifier continuity; same security and index seat, and S&P publishes no press release for a ticker change.'
 
   '2022-06-21':
     difference:
@@ -612,6 +616,7 @@ changes:
       - 'ANTM'
     union:
       - 'ELV'
+    evidence_note: 'Ticker change: Anthem (now Elevance Health) changed its symbol from ANTM to ELV effective 2022-06-28. Found in the 2026-12-29 rename audit by security-identifier continuity; same security and index seat, and S&P publishes no press release for a ticker change.'
 
   '2022-09-19':
     difference:
@@ -662,6 +667,7 @@ changes:
       - 'NLOK'
     union:
       - 'GEN'
+    evidence_note: 'Ticker change: NortonLifeLock (now Gen Digital) changed its symbol from NLOK to GEN effective 2022-11-08. Found in the 2026-12-29 rename audit by security-identifier continuity; same security and index seat, and S&P publishes no press release for a ticker change.'
 
   '2022-12-15':
     union:
